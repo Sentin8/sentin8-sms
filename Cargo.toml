@@ -1,0 +1,89 @@
+# sentin8-sms - one repo, one cargo workspace: the service binary + its
+# SDK mini-facade (SDD 3.1). The facade re-exports the contracts crate;
+# consumers pin this repo git tag sentin8-sms-sdk-vX.Y.Z.
+
+[workspace]
+resolver = "2"
+members = [".", "sdk/crates/sms", "sdk/facade"]
+
+# SPDX-FileCopyrightText: Copyright Logically Magic Inc. <hello@logicallymagic.com>
+# SPDX-FileCopyrightText: Copyright Hamid Jahanzad <Hamid@Jahanzad.com>
+# SPDX-FileCopyrightText: Copyright Contributors to the Sentin8:SMS
+# SPDX-License-Identifier: Apache-2.0
+
+[package]
+name = "sentin8-sms-server"
+version = "1.0.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Sentin8/sentin8-sms"
+rust-version = "1.85"
+description = "Sentin8 Sentin8:SMS - self-hosted SMS delivery service over AT-modem transports."
+
+[[bin]]
+name = "sentin8-sms"
+path = "src/main.rs"
+
+[lib]
+name = "sentin8_sms_server"
+path = "src/lib.rs"
+
+[dependencies]
+# THE SDK pin (RS 2.3) - the only cross-repo dependency. It carries the
+# entire shared library workspace (core/identity/tls/bus/shield/shell)
+# behind the `sentin8` facade.
+sentin8 = { git = "https://github.com/Sentin8/sentin8-sdk", tag = "sdk-v1.0.13" }
+# Service SDK mini-facade (SDD 3.1) - per-owner git pin (local path here,
+# re-pointed at the repo tag on release).
+sentin8-sms-sdk.workspace = true
+
+axum = { version = "0.8", features = ["macros"] }
+tokio = { version = "1", features = ["full"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.7", features = ["trace", "cors", "compression-gzip", "limit"] }
+hyper = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+dotenvy = "0.15"
+uuid = { version = "1", features = ["v4", "v5", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "1"
+anyhow = "1"
+utoipa = { version = "5", features = ["chrono", "uuid"] }
+sqlx = { version = "0.8", features = ["runtime-tokio", "tls-native-tls", "postgres", "uuid", "chrono", "json"] }
+# The transport seam is `Box<dyn ModemTransport>` with async methods, which
+# the language does not yet allow natively in a trait object.
+async-trait = "0.1"
+# USB serial transport for a GSM modem /dev/... device (8N1).
+tokio-serial = "5.5"
+# SIM PIN reference resolution through Sentin8:Secrets (pin_ref is a
+# reference, never a literal).
+sentin8-secrets-sdk = { git = "https://github.com/Sentin8/sentin8-secrets", tag = "secrets-sdk-v1.0.2" }
+
+[dev-dependencies]
+sentin8-sms-sdk.workspace = true
+
+[workspace.package]
+edition = "2021"
+license = "MIT OR Apache-2.0"
+rust-version = "1.85"
+repository = "https://github.com/Sentin8/sentin8-sms"
+
+[workspace.dependencies]
+# Versions mirror the SDK workspace (sentin8-sdk/Cargo.toml) - kept in
+# sync by the owner repo's bumps.
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", features = ["json", "rustls-tls-native-roots-no-provider"], default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "1"
+tracing = "0.1"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "v7", "serde"] }
+utoipa = { version = "5", features = ["chrono", "uuid"] }
+async-trait = "0.1"
+
+sentin8-sms = { path = "sdk/crates/sms" }
+sentin8-sms-sdk = { path = "sdk/facade" }
