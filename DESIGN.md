@@ -719,6 +719,12 @@ graph TD
   retention sweep deleting only terminal rows older than the window.
 - **Router guard.** The OpenAPI drift guard asserts the compiled spec covers
   every served route.
+- **Registration contract.** `tests/registration.rs` validates the policy
+  sets the binary prints for `--print-registration` with the same
+  `sentin8::shield::validate_record_text` gate and the enroll dry-run mirror
+  (`dry_run_mirror`) `vertical enroll` applies, plus the double-colon
+  `Action::"` token every permit must carry. A malformed permit therefore
+  fails `make test` instead of the enroll run.
 - **Not tested here.** Real-hardware AT variance (vendor-specific `AT+CNMI`
   quirks) is covered by the operator runbook; the platform E2E suite covers
   the HTTP surface through the BFF proxy.

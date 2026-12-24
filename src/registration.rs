@@ -79,7 +79,7 @@ const SQL_1_INIT: &str = include_str!("../sql/init.sql");
 const POLICIES: &[PolicySetDecl] = &[PolicySetDecl {
     policy_set_name: "scope-mirror",
     description: "Action-granular scope permits for sentin8:sms over the live effective scope set.",
-    policies: "permit(principal, action == Action:\"sentin8:sms:read\", resource) when { principal.scopes.contains(\"sentin8:sms:read\") };\npermit(principal, action == Action:\"sentin8:sms:read\", resource) when { principal.scopes.contains(\"sentin8:sms:admin\") };\npermit(principal, action == Action:\"sentin8:sms:write\", resource) when { principal.scopes.contains(\"sentin8:sms:write\") };\npermit(principal, action == Action:\"sentin8:sms:write\", resource) when { principal.scopes.contains(\"sentin8:sms:admin\") };\npermit(principal, action == Action:\"sentin8:sms:message:read\", resource) when { principal.scopes.contains(\"sentin8:sms:message:read\") };\npermit(principal, action == Action:\"sentin8:sms:message:read\", resource) when { principal.scopes.contains(\"sentin8:sms:admin\") };\npermit(principal, action == Action:\"sentin8:sms:message:send\", resource) when { principal.scopes.contains(\"sentin8:sms:message:send\") };\npermit(principal, action == Action:\"sentin8:sms:message:send\", resource) when { principal.scopes.contains(\"sentin8:sms:admin\") };\npermit(principal, action == Action:\"sentin8:sms:modem:read\", resource) when { principal.scopes.contains(\"sentin8:sms:modem:read\") };\npermit(principal, action == Action:\"sentin8:sms:modem:read\", resource) when { principal.scopes.contains(\"sentin8:sms:admin\") };\npermit(principal, action == Action:\"sentin8:sms:modem:write\", resource) when { principal.scopes.contains(\"sentin8:sms:modem:write\") };\npermit(principal, action == Action:\"sentin8:sms:modem:write\", resource) when { principal.scopes.contains(\"sentin8:sms:admin\") };\npermit(principal, action == Action:\"sentin8:sms:policy:read\", resource) when { principal.scopes.contains(\"sentin8:sms:policy:read\") };\npermit(principal, action == Action:\"sentin8:sms:policy:write\", resource) when { principal.scopes.contains(\"sentin8:sms:policy:write\") };",
+    policies: "permit(principal, action == Action::\"sentin8:sms:read\", resource) when { principal.scopes.contains(\"sentin8:sms:read\") };\npermit(principal, action == Action::\"sentin8:sms:read\", resource) when { principal.scopes.contains(\"sentin8:sms:admin\") };\npermit(principal, action == Action::\"sentin8:sms:write\", resource) when { principal.scopes.contains(\"sentin8:sms:write\") };\npermit(principal, action == Action::\"sentin8:sms:write\", resource) when { principal.scopes.contains(\"sentin8:sms:admin\") };\npermit(principal, action == Action::\"sentin8:sms:message:read\", resource) when { principal.scopes.contains(\"sentin8:sms:message:read\") };\npermit(principal, action == Action::\"sentin8:sms:message:read\", resource) when { principal.scopes.contains(\"sentin8:sms:admin\") };\npermit(principal, action == Action::\"sentin8:sms:message:send\", resource) when { principal.scopes.contains(\"sentin8:sms:message:send\") };\npermit(principal, action == Action::\"sentin8:sms:message:send\", resource) when { principal.scopes.contains(\"sentin8:sms:admin\") };\npermit(principal, action == Action::\"sentin8:sms:modem:read\", resource) when { principal.scopes.contains(\"sentin8:sms:modem:read\") };\npermit(principal, action == Action::\"sentin8:sms:modem:read\", resource) when { principal.scopes.contains(\"sentin8:sms:admin\") };\npermit(principal, action == Action::\"sentin8:sms:modem:write\", resource) when { principal.scopes.contains(\"sentin8:sms:modem:write\") };\npermit(principal, action == Action::\"sentin8:sms:modem:write\", resource) when { principal.scopes.contains(\"sentin8:sms:admin\") };\npermit(principal, action == Action::\"sentin8:sms:policy:read\", resource) when { principal.scopes.contains(\"sentin8:sms:policy:read\") };\npermit(principal, action == Action::\"sentin8:sms:policy:write\", resource) when { principal.scopes.contains(\"sentin8:sms:policy:write\") };",
     schema: None,
     mode: "enforced",
     default_enabled: true,
@@ -118,6 +118,14 @@ const M2M_GRANTS: &[M2mGrant] = &[
     },
 ];
 
+/// The declarative policy sets this service seeds at enroll.
+///
+/// Exposed so the registration contract test can validate the same text
+/// `vertical enroll` validates before touching the database.
+pub fn policy_sets() -> &'static [PolicySetDecl] {
+    POLICIES
+}
+
 /// Print the registration JSON for the CLI.
 ///
 /// # Errors
@@ -150,7 +158,7 @@ pub fn print(section: Option<String>) -> anyhow::Result<()> {
             sql: SQL_1_INIT,
         }],
         pg_roles: PG_ROLES,
-        policies: POLICIES,
+        policies: policy_sets(),
         relations: RELATIONS,
         event_triggers: &[],
         schedules: &[],
