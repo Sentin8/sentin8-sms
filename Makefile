@@ -7,7 +7,7 @@
 #
 # Self-contained dev controls for THIS service. Sources the root .env for
 # fleet env, guarantees the dev infra, and records absolute binary paths
-# (BINPATH-1: enrollment-recorded `captain:binary:{type}`).
+# (enrollment-recorded `captain:binary:{type}`).
 SHELL := /bin/bash
 CARGO ?= cargo
 
