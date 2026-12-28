@@ -221,7 +221,7 @@ CREATE POLICY inbound_parts_dml ON sms.inbound_parts
 -- ---------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION sms.sms_candidate_modems()
     RETURNS TABLE (modem_id UUID, env_id UUID)
-LANGUAGE plpgsql SECURITY DEFINER AS $fn$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = sms, public, pg_temp AS $fn$
 BEGIN
     RETURN QUERY
         SELECT m.id, m.env_id
@@ -234,7 +234,7 @@ $fn$;
 
 CREATE OR REPLACE FUNCTION sms.sms_retention_envs(p_days INT)
     RETURNS TABLE (env_id UUID)
-LANGUAGE plpgsql SECURITY DEFINER AS $fn$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = sms, public, pg_temp AS $fn$
 BEGIN
     RETURN QUERY
         SELECT DISTINCT x.env_id FROM (
@@ -253,7 +253,7 @@ $fn$;
 
 CREATE OR REPLACE FUNCTION sms.sms_report_deadline_envs()
     RETURNS TABLE (env_id UUID)
-LANGUAGE plpgsql SECURITY DEFINER AS $fn$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = sms, public, pg_temp AS $fn$
 BEGIN
     RETURN QUERY
         SELECT DISTINCT o.env_id FROM sms.outbound o
