@@ -190,7 +190,7 @@ pub async fn get_admin_ui(
         ("target_env_id" = Option<String>, Query, description = "Target env (RLS context)")
     ),
     responses(
-        (status = 200, description = "The resource's rows for the SDUI table", body = serde_json::Value),
+        (status = 200, description = "The resource's rows for the SDUI table", body = sentin8::sdui::policy_pages::AdminDataRows),
         (status = 403, description = "Caller lacks an sms read/admin scope"),
         (status = 404, description = "Unknown resource"),
     ),
@@ -215,7 +215,7 @@ pub async fn get_admin_data(
     path = "/v1/admin/modems",
     params(("target_env_id" = Option<String>, Query, description = "Target env (RLS context)")),
     responses(
-        (status = 200, description = "The modems rows for the SDUI table", body = serde_json::Value),
+        (status = 200, description = "The modems rows for the SDUI table", body = sentin8::sdui::policy_pages::AdminDataRows),
         (status = 403, description = "Caller lacks an sms read/admin scope"),
     ),
     security(("sentin8:sms:admin" = [])),

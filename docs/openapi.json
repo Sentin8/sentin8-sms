@@ -133,7 +133,9 @@
             "description": "The modems rows for the SDUI table",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDataRows"
+                }
               }
             }
           },
@@ -764,7 +766,9 @@
             "description": "The resource's rows for the SDUI table",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDataRows"
+                }
               }
             }
           },
@@ -971,6 +975,34 @@
   },
   "components": {
     "schemas": {
+      "AdminDataRows": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "The default `{ items: [rows] }` envelope the SDUI table reads.",
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "object",
+                "description": "The default `{ items: [rows] }` envelope the SDUI table reads.",
+                "required": [
+                  "items"
+                ],
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {},
+                    "description": "The row documents."
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "description": "The `GET /v1/admin/{resource}` rows payload: the per-resource row\ndocuments the SDUI DataTable renders (row cells and per-resource\ncolumn sets are service-defined; the SDUI renderer reads them\ndynamically)."
+      },
       "AdminModemRequest": {
         "type": "object",
         "description": "Create/update modem body (POST alias for the SDUI renderer).",
