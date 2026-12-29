@@ -430,6 +430,44 @@ pub async fn admin_upsert_modem(
             ));
         }
     }
+    // Modem targets are validated at registration (DESIGN.md §5,
+    // hardening §3.22.2): a serial path must sit under the device root and
+    // a TCP bridge must resolve to an admitted address, so a tenant admin
+    // cannot point the worker at an arbitrary host file or interior address.
+    match req.transport.as_str() {
+        "serial" => {
+            let path = req
+                .device_path
+                .as_deref()
+                .map(str::trim)
+                .filter(|p| !p.is_empty())
+                .ok_or_else(|| {
+                    (
+                        StatusCode::BAD_REQUEST,
+                        "serial modem needs a device_path".to_string(),
+                    )
+                })?;
+            crate::transport::validate_device_path(path)
+                .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
+        }
+        "tcp" => {
+            let addr = req
+                .tcp_addr
+                .as_deref()
+                .map(str::trim)
+                .filter(|p| !p.is_empty())
+                .ok_or_else(|| {
+                    (
+                        StatusCode::BAD_REQUEST,
+                        "tcp modem needs a tcp_addr".to_string(),
+                    )
+                })?;
+            crate::transport::validate_tcp_addr(addr)
+                .await
+                .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
+        }
+        _ => unreachable!("transport checked above"),
+    }
     let mut tx = crate::handlers::begin_tenant_tx(&state.pool, env_id).await?;
     let id = match req.id.as_deref().and_then(|s| Uuid::parse_str(s).ok()) {
         Some(id) => {
